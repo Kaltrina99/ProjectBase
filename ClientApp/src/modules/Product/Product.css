@@ -37,6 +37,10 @@
   gap: 16px;
 }
 
+.error-card {
+  grid-column: 1 / -1;
+}
+
 .form-panel label {
   display: flex;
   flex-direction: column;

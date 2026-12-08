@@ -24,7 +24,7 @@ const Product: React.FC = () => {
       const result = await fetchProducts();
       setProducts(result);
     } catch (err) {
-      setError('Unable to load products.');
+      setError(err instanceof Error ? err.message : 'Unable to load products.');
     } finally {
       setLoading(false);
     }
@@ -55,15 +55,15 @@ const Product: React.FC = () => {
 
     try {
       if (editingId) {
-        await updateProduct(editingId, request as UpdateProductRequest);
+        await updateProduct(editingId, request);
       } else {
-        await createProduct(request as CreateProductRequest);
+        await createProduct(request);
       }
 
       resetForm();
       await loadProducts();
     } catch (err) {
-      setError(editingId ? 'Unable to update product.' : 'Unable to create product.');
+      setError(err instanceof Error ? err.message : editingId ? 'Unable to update product.' : 'Unable to create product.');
     }
   };
 
@@ -87,6 +87,7 @@ const Product: React.FC = () => {
 
   return (
     <div className="main-grid">
+      {error ? <div className="error-card" role="alert">{error}</div> : null}
       <section className="form-panel">
         <div className="panel-header">
           <div>
@@ -98,7 +99,7 @@ const Product: React.FC = () => {
         <form onSubmit={handleSubmit}>
           <label>
             Product name
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter product name" required />
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter product name" maxLength={200} required />
           </label>
 
           <label>
@@ -109,6 +110,7 @@ const Product: React.FC = () => {
               type="number"
               step="0.01"
               min="0"
+              max="9999999999999999.99"
               placeholder="0.00"
               required
             />
@@ -116,7 +118,7 @@ const Product: React.FC = () => {
 
           <label>
             Description
-            <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Optional description" />
+            <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Optional description" maxLength={1000} />
           </label>
 
           <div className="button-group">
@@ -142,8 +144,6 @@ const Product: React.FC = () => {
 
         {loading ? (
           <div className="loading-card">Loading products...</div>
-        ) : error ? (
-          <div className="error-card">{error}</div>
         ) : products.length === 0 ? (
           <div className="empty-state">No products found. Use the form to add one.</div>
         ) : (

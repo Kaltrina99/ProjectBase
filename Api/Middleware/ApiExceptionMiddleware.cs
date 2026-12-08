@@ -24,18 +24,19 @@ public sealed class ApiExceptionMiddleware
         catch (Exception ex)
         {
             _logger.LogError(ex, "Unhandled exception occurred while processing request.");
-            await HandleExceptionAsync(context, ex).ConfigureAwait(false);
+            await HandleExceptionAsync(context).ConfigureAwait(false);
         }
     }
 
-    private static Task HandleExceptionAsync(HttpContext context, Exception exception)
+    private static Task HandleExceptionAsync(HttpContext context)
     {
         var problemDetails = new ProblemDetails
         {
             Title = "An unexpected error occurred.",
             Status = StatusCodes.Status500InternalServerError,
-            Detail = exception.Message,
-            Instance = context.Request.Path
+            Detail = "The server could not complete the request.",
+            Instance = context.Request.Path,
+            Extensions = { ["traceId"] = context.TraceIdentifier }
         };
 
         context.Response.ContentType = "application/problem+json";
