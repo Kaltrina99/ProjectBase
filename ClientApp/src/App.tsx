@@ -3,8 +3,6 @@ import { swaggerUrl } from './api';
 import './styles';
 
 function App() {
-  const openSwagger = () => window.open(swaggerUrl, '_blank');
-
   return (
     <div className="app-shell">
       <header className="hero">
@@ -14,10 +12,10 @@ function App() {
           <p className="hero-copy">Create, update, and delete inventory items with a modern React frontend backed by your ASP.NET Core API.</p>
         </div>
         <div className="hero-badge">
-          Connected to API
-          <button type="button" className="mini" onClick={openSwagger} style={{ marginLeft: 12 }}>
+          API service
+          <a className="mini" href={swaggerUrl} target="_blank" rel="noopener noreferrer">
             Open API (Swagger)
-          </button>
+          </a>
         </div>
       </header>
 

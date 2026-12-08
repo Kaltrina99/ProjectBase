@@ -106,9 +106,23 @@ button.danger:hover {
   box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
 }
 
-button.mini {
+.mini {
   padding: 6px 12px;
   font-size: 0.9rem;
+  color: white;
+  background: #3b82f6;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+.mini:hover {
+  color: white;
+  background: #1d4ed8;
+}
+
+.mini:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
 }
 
 .button-group {

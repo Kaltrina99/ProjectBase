@@ -1,6 +1,6 @@
-# Clean Architecture Sample
+# Product Manager
 
-A production-style ASP.NET Core + React solution using Clean Architecture (N-Tier) principles.
+An ASP.NET Core and React product-management application organized with Clean Architecture principles.
 
 ## Overview
 
@@ -43,21 +43,27 @@ This repository contains:
 
 ## Run the solution
 
-### 1. Install dependencies
+### Requirements
+
+- .NET 10 SDK
+- Node.js 22.12 or later and npm
+
+### Install dependencies
+
+From the repository root:
 
 ```powershell
-cd C:\Users\kaltr\source\Base
 npm install
 cd ClientApp
 npm install
+cd ..
 ```
 
-### 2. Run API + UI together
+### Run API + UI together
 
-From the repo root:
+From the repository root:
 
 ```powershell
-cd C:\Users\kaltr\source\Base
 npm run start
 ```
 
@@ -66,17 +72,15 @@ This starts:
 - API: `http://localhost:5010`
 - UI: `http://localhost:5173`
 
-### 3. Run API only
+### Run API only
 
 ```powershell
-cd C:\Users\kaltr\source\Base
 npm run api
 ```
 
-### 4. Run UI only
+### Run UI only
 
 ```powershell
-cd C:\Users\kaltr\source\Base
 npm run ui
 ```
 
@@ -87,7 +91,6 @@ The repository includes an initial EF Core migration in `Infrastructure/Migratio
 To apply migrations manually:
 
 ```powershell
-cd C:\Users\kaltr\source\Base
 dotnet ef database update --project Infrastructure --startup-project Api --context AppDbContext
 ```
 
@@ -105,9 +108,9 @@ The Startup logic in `Api/Program.cs` also applies migrations and seeds data aut
 
 The React frontend is in `ClientApp/` and is configured with a proxy to the API.
 
-- `ClientApp/vite.config.ts` proxies `/api` to `http://localhost:5010`
+- `ClientApp/vite.config.ts` proxies `/api` and `/swagger` to `http://localhost:5010`
 - `ClientApp/src/App.tsx` is the main CRUD UI
-- `ClientApp/src/api.ts` consumes the API endpoints
+- `ClientApp/src/api/index.ts` consumes the API endpoints
 
 ## Environment and configuration
 
@@ -153,4 +156,3 @@ This creates `src/modules/Product` with a starter component, CSS and README.
 Swagger configuration for the UI:
 
 The frontend reads the Swagger URL from the Vite env variable `VITE_SWAGGER_URL` (if set). If not provided it falls back to `http://localhost:5010/swagger/index.html`.
-

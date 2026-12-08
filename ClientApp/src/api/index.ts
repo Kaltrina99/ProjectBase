@@ -3,17 +3,26 @@ import { CreateProductRequest, Product, UpdateProductRequest } from '../types';
 const baseUrl = '/api/Products';
 
 // Vite exposes env vars via `import.meta.env`. Use `VITE_SWAGGER_URL` when provided
-// (e.g. VITE_SWAGGER_URL=/swagger/index.html or full URL). Fallback to localhost:5010.
-const envSwagger = (import.meta as any).env?.VITE_SWAGGER_URL;
+// (e.g. VITE_SWAGGER_URL=/swagger/index.html or a full URL).
+const envSwagger = import.meta.env.VITE_SWAGGER_URL?.trim();
+const defaultApiOrigin = new URL(window.location.origin);
+defaultApiOrigin.port = '5010';
 export const swaggerUrl = envSwagger
-  ? envSwagger.startsWith('http')
-    ? envSwagger
-    : `${window.location.protocol}//${window.location.hostname}:${envSwagger.startsWith('/') ? '' : ''}${envSwagger}`
-  : `${window.location.protocol}//${window.location.hostname}:5010/swagger/index.html`;
+  ? new URL(envSwagger, window.location.origin).toString()
+  : new URL('/swagger/index.html', defaultApiOrigin).toString();
+
+async function getErrorMessage(response: Response): Promise<string> {
+  try {
+    const problem = (await response.json()) as { detail?: string; title?: string };
+    return problem.detail ?? problem.title ?? `API request failed with status ${response.status}`;
+  } catch {
+    return `API request failed with status ${response.status}`;
+  }
+}
 
 async function handleResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
-    throw new Error(`API request failed with status ${response.status}`);
+    throw new Error(await getErrorMessage(response));
   }
   return response.json();
 }
@@ -65,8 +74,6 @@ export async function deleteProduct(id: string): Promise<void> {
   if (response.status === 204) return;
 
   if (!response.ok) {
-    const text = await response.text();
-    const body = text && text.length > 0 ? text : undefined;
-    throw new Error(body ?? `Failed to delete product with status ${response.status}`);
+    throw new Error(await getErrorMessage(response));
   }
 }

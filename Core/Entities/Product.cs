@@ -2,6 +2,10 @@ namespace Core.Entities;
 
 public sealed class Product
 {
+    public const int MaxNameLength = 200;
+    public const int MaxDescriptionLength = 1000;
+    public const decimal MaxPrice = 9999999999999999.99m;
+
     private Product() { }
 
     public Product(string name, decimal price, string? description = null)
@@ -11,9 +15,19 @@ public sealed class Product
             throw new ArgumentException("Product name is required.", nameof(name));
         }
 
-        if (price < 0)
+        if (name.Length > MaxNameLength)
         {
-            throw new ArgumentOutOfRangeException(nameof(price), "Price must be greater than or equal to zero.");
+            throw new ArgumentException($"Product name cannot exceed {MaxNameLength} characters.", nameof(name));
+        }
+
+        if (price < 0 || price > MaxPrice || decimal.Round(price, 2) != price)
+        {
+            throw new ArgumentOutOfRangeException(nameof(price), $"Price must be between zero and {MaxPrice:0.00} with no more than two decimal places.");
+        }
+
+        if (description?.Length > MaxDescriptionLength)
+        {
+            throw new ArgumentException($"Product description cannot exceed {MaxDescriptionLength} characters.", nameof(description));
         }
 
         Id = Guid.NewGuid();
@@ -36,14 +50,19 @@ public sealed class Product
             throw new ArgumentException("Product name is required.", nameof(name));
         }
 
+        if (name.Length > MaxNameLength)
+        {
+            throw new ArgumentException($"Product name cannot exceed {MaxNameLength} characters.", nameof(name));
+        }
+
         Name = name;
     }
 
     public void ChangePrice(decimal price)
     {
-        if (price < 0)
+        if (price < 0 || price > MaxPrice || decimal.Round(price, 2) != price)
         {
-            throw new ArgumentOutOfRangeException(nameof(price), "Price must be greater than or equal to zero.");
+            throw new ArgumentOutOfRangeException(nameof(price), $"Price must be between zero and {MaxPrice:0.00} with no more than two decimal places.");
         }
 
         Price = price;
@@ -51,6 +70,11 @@ public sealed class Product
 
     public void ChangeDescription(string? description)
     {
+        if (description?.Length > MaxDescriptionLength)
+        {
+            throw new ArgumentException($"Product description cannot exceed {MaxDescriptionLength} characters.", nameof(description));
+        }
+
         Description = description;
     }
 }

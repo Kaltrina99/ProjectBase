@@ -1,0 +1,18 @@
+# .NET
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+
+# Local configuration and secrets
+**/appsettings.*.local.json
+**/secrets.json
+
+# Node
+node_modules/
+ClientApp/dist/
+ClientApp/.vite/
+ClientApp/.env
+ClientApp/.env.*
+!ClientApp/.env.example
